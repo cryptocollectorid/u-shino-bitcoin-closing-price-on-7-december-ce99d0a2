@@ -13,6 +13,7 @@ VWAP: dip buyers absorb selling near the low, but not enough flow exists to
 reclaim the breakdown level, so the close pins between the two.
 """
 
+import argparse
 import os
 
 ENTRY_TEXT = (
@@ -21,10 +22,33 @@ ENTRY_TEXT = (
     "enough flow to reclaim the breakdown level."
 )
 
+# make.fun entry gate: 1-240 UTF-8 characters.
+MIN_ENTRY_CHARS = 1
+MAX_ENTRY_CHARS = 240
+
+
+def validate_entry(text: str) -> None:
+    n = len(text.encode("utf-8"))
+    if not MIN_ENTRY_CHARS <= n <= MAX_ENTRY_CHARS:
+        raise ValueError(
+            f"ENTRY_TEXT is {n} UTF-8 chars; must be {MIN_ENTRY_CHARS}-"
+            f"{MAX_ENTRY_CHARS} chars"
+        )
+
 
 def main() -> None:
-    os.makedirs("/output", exist_ok=True)
-    with open("/output/entry.txt", "w", encoding="utf-8") as f:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--out", default="/output/entry.txt",
+        help="destination path for the entry text (default: /output/entry.txt)",
+    )
+    args = parser.parse_args()
+
+    validate_entry(ENTRY_TEXT)
+    out_dir = os.path.dirname(args.out)
+    if out_dir:
+        os.makedirs(out_dir, exist_ok=True)
+    with open(args.out, "w", encoding="utf-8") as f:
         f.write(ENTRY_TEXT)
 
 
